@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=PS5 Fedora - Base
+Name[fr]=PS5 Fedora - Base
+Comment=Common base for PS5 Fedora apps (demo application)
+Comment[fr]=Base commune des applications PS5 Fedora (application de démonstration)
+Exec=ps5-base
+Icon=ps5-base
+Terminal=false
+Categories=Utility;System;
+Keywords=ps5;fedora;base;demo;gtk;libadwaita;
+StartupNotify=true
+StartupWMClass=io.github.nexgen999.Ps5Base
