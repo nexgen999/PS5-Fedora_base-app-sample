@@ -1,0 +1,5 @@
+#!/bin/sh
+# AppRun de l'AppImage légère : utilise Python 3 et GTK 4 du système.
+# L'application installe elle-même les paquets manquants (pkexec + dnf).
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/share/ps5-base/ps5-base" "$@"

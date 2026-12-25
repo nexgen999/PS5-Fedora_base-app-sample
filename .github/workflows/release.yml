@@ -1,0 +1,90 @@
+name: release
+
+# Sur un tag vX.Y.Z : archive, RPM, AppImage, sommes de contrôle, badge de
+# version des README, puis release GitHub avec le changelog comme notes.
+# La version vient de app/version.txt (source unique).
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    container: fedora:41
+    steps:
+      - name: Outils
+        run: >
+          dnf install -y git tar gzip curl gcc rpm-build rpmdevtools python3 gh
+          findutils diffutils desktop-file-utils
+
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Lire la version
+        id: version
+        run: |
+          VERSION="$(tr -d '[:space:]' < app/version.txt)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Archive de l'application
+        run: bash packaging/build-archive.sh dist
+
+      - name: Paquet RPM
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          mkdir -p rpmbuild/BUILD rpmbuild/RPMS rpmbuild/SOURCES rpmbuild/SPECS rpmbuild/SRPMS
+          cp "dist/ps5-base-$VERSION.tar.gz" rpmbuild/SOURCES/
+          sed "s/@VERSION@/$VERSION/g" packaging/ps5-base.spec > rpmbuild/SPECS/ps5-base.spec
+          rpmbuild --define "_topdir $PWD/rpmbuild" -ba rpmbuild/SPECS/ps5-base.spec
+          cp rpmbuild/RPMS/noarch/ps5-base-"$VERSION"-1*.rpm dist/
+          cp dist/ps5-base-"$VERSION"-1*.rpm dist/ps5-base-latest.rpm
+
+      - name: AppImage légère
+        run: bash packaging/appimage/build-appimage.sh dist
+
+      - name: Sommes de contrôle
+        run: |
+          set -euo pipefail
+          cd dist
+          rm -f SHA256SUMS
+          sha256sum ps5-base-*.tar.gz ps5-base-*.rpm ps5-base-*.AppImage > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Badge de version des README
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          sed -i -E "s|version-[0-9][^-]*-blue|version-${VERSION}-blue|g" README.md README_en.md
+          if ! git diff --quiet -- README.md README_en.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add README.md README_en.md
+            git commit -m "chore: badge de version $VERSION"
+            git push origin "HEAD:main" || echo "Pousse du badge ignorée."
+          fi
+
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          gh release create "v$VERSION" \
+            "dist/ps5-base-$VERSION.tar.gz" \
+            "dist/ps5-base-latest.tar.gz" \
+            dist/ps5-base-*.rpm \
+            dist/ps5-base-latest.rpm \
+            dist/ps5-base-*-x86_64.AppImage \
+            dist/ps5-base-latest.AppImage \
+            dist/SHA256SUMS \
+            --title "v$VERSION" \
+            --notes-file CHANGELOG_en.md
