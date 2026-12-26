@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="README_en.md">English</a> · <a href="docs/fr/guide.md">Documentation complète</a>
+  <a href="README_en.md">English</a> · <a href="docs/fr/guide.md">Documentation complète</a> · <a href="docs/fr/creer-une-app.md">Créer une app</a>
 </p>
 
 ---
@@ -111,6 +111,13 @@ ou dans l'application : **Accueil → Informations → Désinstaller l'applicati
 Les réglages (`~/.config/ps5-base`) et les téléchargements (`~/Downloads/ps5-base`)
 sont conservés.
 
+## Créer une app
+
+Pour créer une nouvelle app à partir de cette base : copie ce dépôt (fork ou
+modèle GitHub), puis demande à l'assistant de partir de la base avec
+`AGENTS.md` et `app_base.md`. Le guide [Créer une nouvelle app](docs/fr/creer-une-app.md)
+détaille la préparation, la demande, les tests sur Fedora et la publication.
+
 ## Spécificités
 
 - **Titre et icône** de l'app toujours en haut au centre.
@@ -168,12 +175,13 @@ app/                 lanceur, code (ps5base), langues, icônes, page web
 install.sh           installation / désinstallation en une ligne
 packaging/           RPM (spec), AppImage légère, archive
 docs/fr, docs/en     documentation complète (français, anglais)
-docs/mockup/         générateur de mockups pour les captures
+docs/mockup/         générateur de mockups (mockup.py) et manifeste (mockups.json)
 docs/screenshots/    captures d'écran
 tools/               icône (make_icon.py), langues (translate.py)
 .github/workflows/   release.yml (archive, RPM, AppImage, release, badge)
 information.md       spécifications validées de la base
 app_base.md          mode d'emploi de la base (créer ou forker une app)
+AGENTS.md            règles pour l'assistant : créer et maintenir une app
 CHANGELOG.md         notes de version (français)
 CHANGELOG_en.md      release notes (English)
 ```

@@ -14,6 +14,8 @@ APPDIR="$WORK/AppDir"
 
 mkdir -p "$OUT" "$APPDIR/usr/bin" "$APPDIR/usr/share/$SLUG"
 cp -a "$ROOT/app/." "$APPDIR/usr/share/$SLUG/"
+find "$APPDIR/usr/share/$SLUG" -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/dev/null || true
+find "$APPDIR/usr/share/$SLUG" -name "*.pyc" -delete 2>/dev/null || true
 rm -f "$APPDIR/usr/share/$SLUG/install.sh"
 for name in CHANGELOG.md CHANGELOG_en.md LICENSE; do
     if [ -f "$ROOT/$name" ]; then
@@ -42,8 +44,11 @@ if [ -z "$TOOL" ]; then
 fi
 
 TARGET="$OUT/$SLUG-$VERSION-x86_64.AppImage"
-ARCH=x86_64 "$TOOL" --no-appstream "$APPDIR" "$TARGET" 2>/dev/null || \
+rm -f "$TARGET"
+if ! ARCH=x86_64 "$TOOL" --no-appstream "$APPDIR" "$TARGET" 2>/dev/null; then
+    rm -f "$TARGET"
     ARCH=x86_64 "$TOOL" --appimage-extract-and-run --no-appstream "$APPDIR" "$TARGET"
+fi
 chmod +x "$TARGET"
 cp "$TARGET" "$OUT/$SLUG-latest.AppImage"
 rm -rf "$WORK"

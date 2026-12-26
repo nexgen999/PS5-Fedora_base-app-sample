@@ -11,6 +11,7 @@ Requires:       python3
 Requires:       python3-gobject
 Requires:       gtk4
 Requires:       libadwaita
+Requires:       xdg-utils
 Requires:       desktop-file-utils
 
 %description
@@ -28,12 +29,15 @@ download manager and uninstall button. This package is also the demo app.
 %install
 install -d %{buildroot}%{_datadir}/%{name}
 cp -a app/. %{buildroot}%{_datadir}/%{name}/
+find %{buildroot}%{_datadir}/%{name} -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/dev/null || true
+find %{buildroot}%{_datadir}/%{name} -name "*.pyc" -delete 2>/dev/null || true
 rm -f %{buildroot}%{_datadir}/%{name}/install.sh
 for name in CHANGELOG.md CHANGELOG_en.md; do
     if [ -f "$name" ]; then
         install -m 0644 "$name" %{buildroot}%{_datadir}/%{name}/"$name"
     fi
 done
+install -Dm0644 LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
 install -d %{buildroot}%{_datadir}/applications
 sed "s|^Exec=.*|Exec=%{_bindir}/ps5-base %U|" app/ps5-base.desktop \
     > %{buildroot}%{_datadir}/applications/ps5-base.desktop
@@ -55,7 +59,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/ps5-base.desktop || t
 %{_datadir}/%{name}
 %{_datadir}/applications/ps5-base.desktop
 %{_datadir}/icons/hicolor/*/apps/ps5-base.*
-%license LICENSE
+%license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
 * Fri Dec 25 2026 PS5 Fedora <https://github.com/nexgen999> - @VERSION@-1

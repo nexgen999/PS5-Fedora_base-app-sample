@@ -1,0 +1,27 @@
+{
+  "captures": [
+    { "source": "web-dashboard-fr.png", "output": "mockup-web.png", "title": "Page web · Tableau de bord" },
+    { "source": "web-dashboard-en.png", "output": "mockup-web-en.png", "title": "Web page · Dashboard" },
+    { "source": "web-settings-fr.png", "output": "mockup-web-reglages.png", "title": "Réglages" },
+    { "source": "web-settings-en.png", "output": "mockup-web-settings-en.png", "title": "Settings" },
+    { "source": "web-terminal-en.png", "output": "mockup-web-terminal.png", "title": "Terminal" },
+    { "source": "web-downloads-en.png", "output": "mockup-web-telechargements.png", "title": "Téléchargements" },
+    { "source": "web-actions-en.png", "output": "mockup-web-actions.png", "title": "Actions" },
+    { "source": "web-updates-en.png", "output": "mockup-web-updates.png", "title": "Mises à jour" },
+    { "source": "web-login-en.png", "output": "mockup-web-connexion.png", "title": "Connexion" },
+    { "source": "web-account-en.png", "output": "mockup-web-compte.png", "title": "Compte" },
+    { "source": "web-tablet-fr.png", "output": "mockup-web-tablette.png", "title": "Tablette (820 px)" },
+    { "source": "web-dark-en.png", "output": "mockup-web-sombre.png", "title": "Mode sombre" },
+    { "source": "web-rtl-ar.png", "output": "mockup-web-rtl.png", "title": "Arabe (droite à gauche)" },
+    { "source": "gtk-accueil-fr.png", "output": "mockup-accueil.png", "title": "Accueil" },
+    { "source": "gtk-accueil-en.png", "output": "mockup-accueil-en.png", "title": "Home" },
+    { "source": "gtk-terminal-fr.png", "output": "mockup-terminal.png", "title": "Terminal (page pleine)" },
+    { "source": "gtk-terminal-en.png", "output": "mockup-terminal-en.png", "title": "Terminal (full page)" },
+    { "source": "gtk-demo-fr.png", "output": "mockup-demo.png", "title": "Démo" },
+    { "source": "gtk-demo-en.png", "output": "mockup-demo-en.png", "title": "Demo" },
+    { "source": "gtk-telechargements-fr.png", "output": "mockup-telechargements.png", "title": "Téléchargements" },
+    { "source": "gtk-telechargements-en.png", "output": "mockup-telechargements-en.png", "title": "Downloads" },
+    { "source": "gtk-changelog-fr.png", "output": "mockup-changelog.png", "title": "Notes de version" },
+    { "source": "gtk-changelog-en.png", "output": "mockup-changelog-en.png", "title": "Release notes" }
+  ]
+}

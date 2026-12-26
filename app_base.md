@@ -5,6 +5,10 @@
 > tout ce qu'il faut pour recréer la base **100 % identique**, pour la forker,
 > ou pour créer une nouvelle app.
 > Les spécifications validées sont dans [information.md](information.md).
+> Pour l'assistant IA : lire aussi [AGENTS.md](AGENTS.md), qui donne la
+> procédure de création et les règles à ne pas casser. Guide utilisateur :
+> [docs/fr/creer-une-app.md](docs/fr/creer-une-app.md) et
+> [docs/en/create-an-app.md](docs/en/create-an-app.md).
 
 ---
 
@@ -97,8 +101,11 @@ existe seulement en français et en anglais. L'interface a les 13 langues.
 ├── .github/workflows/release.yml tag vX.Y.Z → archive, RPM, AppImage, SHA256SUMS, badge, release
 ├── docs/
 │   ├── fr/guide.md               documentation complète (français)
+│   ├── fr/creer-une-app.md       guide : créer une nouvelle app
 │   ├── en/guide.md               documentation complète (anglais)
+│   ├── en/create-an-app.md       guide (anglais) : créer une nouvelle app
 │   ├── mockup/mockup.py          frame / batch / placeholder (Pillow, dev seulement)
+│   ├── mockup/mockups.json       manifeste du batch : source, sortie, titre
 │   └── screenshots/              web-*.png / gtk-*.png = captures réelles (page web / fenêtre GTK) ; mockup-*.png = encadrées
 ├── tools/
 │   ├── make_icon.py              icône SVG + PNG (Pillow, dev seulement)
@@ -110,7 +117,8 @@ existe seulement en français et en anglais. L'interface a les 13 langues.
 ├── LICENSE                       GPL-3.0-or-later (texte complet)
 ├── .gitignore
 ├── information.md                spécifications validées
-└── app_base.md                   ce document
+├── app_base.md                   ce document
+└── AGENTS.md                     règles de l'assistant pour créer/maintenir une app
 ```
 
 ---
@@ -279,6 +287,10 @@ Erreurs : JSON `{ok: false, error}` avec 400 (valeur refusée), 401 (session),
 
 ## 4. Créer une nouvelle app à partir de la base
 
+Pour l'assistant : suivre [AGENTS.md](AGENTS.md) (règles, pièges, checklist).
+Pour l'utilisateur : voir [docs/fr/creer-une-app.md](docs/fr/creer-une-app.md)
+ou [docs/en/create-an-app.md](docs/en/create-an-app.md). Résumé ci-dessous.
+
 ### 4.1 Copier et renommer
 
 1. Forker ou copier ce dépôt (nouveau dépôt GitHub, branche `main`).
@@ -290,13 +302,20 @@ Erreurs : JSON `{ok: false, error}` avec 400 (valeur refusée), 401 (session),
    - `nexgen999/PS5-Fedora_base-app-sample` → `<repos>/<depot>`
    - port `8780` → le port réservé (§7)
 
-   Fichiers concernés : `app/ps5-base`, `app/ps5-base.desktop`,
-   `app/ps5base/paths.py` (bloc Identité), `app/ps5base/controller.py`
-   (cookies `ps5base_session`), `app/ps5base/webserver.py` (cookie,
-   `served_by`), `app/web/*` (aucun nom en dur : tout vient de l'API),
-   `install.sh` (`SLUG`, `MODULE`, `REPO`, messages), `packaging/*`,
-   `packaging/appimage/*`, `.github/workflows/release.yml`, `README*.md`,
-   `docs/*`, `tools/make_icon.py` (`SLUG`), `information.md`, `app_base.md`.
+   Fichiers concernés : `app/ps5-base` (chemins en dur `ps5-base`/`ps5base`),
+   `app/ps5-base.desktop`, `app/ps5base/paths.py` (bloc Identité),
+   `app/ps5base/updater.py` (`_UPDATE_DIRS` contient `"ps5base"`),
+   `app/ps5base/boot.py` (`PS5BASE_PAGE`, `PS5BASE_SKIP_DEPS`),
+   `app/ps5base/webserver.py` (cookie `ps5base_session`, `served_by`),
+   `app/ps5base/window.py` et `app/ps5base/app.py` (imports `demo`),
+   `app/web/*` (aucun nom en dur : tout vient de l'API),
+   `install.sh` (`SLUG`, `MODULE`, `REPO`, variables `PS5BASE_*`, messages),
+   `packaging/*`, `packaging/appimage/*` (dont `launcher.c` et `AppRun`),
+   `.github/workflows/release.yml`, `README*.md`, `docs/*` (dont
+   `mockups.json`), `tools/make_icon.py` (`SLUG`), `information.md`,
+   `app_base.md`, `AGENTS.md`.
+
+   La liste exhaustive avec les pièges est dans `AGENTS.md` §5.
 3. Renommer les fichiers : `app/ps5-base` → `app/<slug>`,
    `app/ps5-base.desktop` → `app/<slug>.desktop`, `app/icons/ps5-base.*` →
    `app/icons/<slug>.*`, `app/ps5base/` → `app/<module>/`,
@@ -377,11 +396,13 @@ HOME=$(mktemp -d) bash install.sh --no-deps      # ou XDG_* pointant sur un doss
 
    puis `--uninstall` et vérifier que `~/.config/<slug>` reste.
 6. Captures : la page web est capturée (`docs/screenshots/web-*.png` puis
-   `mockup.py frame` en `mockup-web-*.png`). La fenêtre GTK est capturée pour
-   de vrai aussi : `docs/screenshots/gtk-*.png` (`-fr` et `-en`) encadrées en
+   encadrée en `mockup-web-*.png`). La fenêtre GTK est capturée pour de vrai
+   aussi : `docs/screenshots/gtk-*.png` (`-fr` et `-en`) encadrées en
    `mockup-accueil.png`, `mockup-terminal.png`, `mockup-demo.png`,
    `mockup-telechargements.png`, `mockup-changelog.png` (+ variantes `-en`).
-   Si l'interface change : refaire la capture puis `mockup.py frame`.
+   Ajouter chaque capture dans `docs/mockup/mockups.json` (source, sortie,
+   titre), puis lancer `python3 docs/mockup/mockup.py batch docs/screenshots` :
+   le batch n'encadre que les entrées du manifeste et ignore le reste.
 7. Publier seulement quand l'utilisateur le demande : tag `v<version>` →
    le workflow construit archive + RPM + AppImage, met le badge et crée la
    release.
@@ -458,9 +479,14 @@ Vérifications déjà faites sur la base (25/12/2026) :
 - mise à jour AppImage (fichier remplacé, exécutable) : OK ;
 - désinstallation depuis l'app (mode utilisateur) et refus en mode
   développement : OK ;
-- **non vérifié** : l'interface GTK elle-même (pas de GTK ni d'écran dans le
-  nuage de développement), le build RPM et AppImage réel (nécessite la CI
-  Fedora), les vraies captures d'écran.
+- interface GTK (GTK 4.14 / Libadwaita 1.5) et captures réelles : OK dans
+  l'environnement de développement (26/12/2026) ; reste à valider sur Fedora ;
+- batch des mockups (manifeste `docs/mockup/mockups.json`) : 23 mockups
+  régénérés, 10 GTK identiques aux originaux : OK ;
+- AppImage légère : construite et lancée en local (`--version` → `0.0.1`) : OK ;
+- release CI : YAML et scripts valides, licence RPM, tag vérifié, assets sans
+  doublon ; le build RPM et la publication réelle restent à faire dans la CI
+  Fedora.
 
 ---
 
@@ -488,8 +514,9 @@ démo = icône 512 ; URL d'exemple de téléchargement = icône 256 sur `main`.
   encadrées en `mockup-web-*.png`) ; la fenêtre GTK a 5 captures réelles par
   langue (`docs/screenshots/gtk-*.png`, `-fr` et `-en`), encadrées en
   `mockup-{accueil,terminal,demo,telechargements,changelog}.png` (+ `-en`).
-- Build RPM et AppImage : à faire par la CI (`.github/workflows/release.yml`)
-  sur un tag `v0.0.1` ; rien n'a été publié.
+- Build RPM et release : à faire par la CI (`.github/workflows/release.yml`)
+  sur un tag `v0.0.1` ; rien n'a été publié. L'AppImage a été testée en local
+  (`--version` → `0.0.1`).
 - AppImage : nécessite FUSE (sinon `--appimage-extract-and-run`) et une
   connexion pour installer les paquets manquants au premier lancement.
 - Le pare-feu Fedora n'est pas modifié automatiquement (commande indiquée dans
