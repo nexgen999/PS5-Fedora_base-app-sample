@@ -1,4 +1,4 @@
-"""Panneau terminal (à droite) : journal coloré, commandes, progression."""
+"""Panneau terminal : journal coloré, commandes, progression, saisie."""
 
 from __future__ import annotations
 
@@ -21,24 +21,37 @@ MAX_CHARS = 200_000
 
 
 class TerminalPane(Gtk.Box):
-    def __init__(self, controller, on_close=None) -> None:
+    def __init__(self, controller, on_close=None, page_mode: bool = False, on_error=None) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.controller = controller
+        self.on_error = on_error
+        self.page_mode = page_mode
+        self.history: list[str] = []
+        self._history_index = 0
         self.add_css_class("ps5-terminal")
-        self.set_size_request(360, -1)
+        if not page_mode:
+            self.set_size_request(360, -1)
         self._pulsing = False
 
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         header.add_css_class("ps5-term-header")
-        header.append(Gtk.Image.new_from_icon_name("utilities-terminal-symbolic"))
-        self.title = Gtk.Label(
-            label=i18n.T("terminal.title"),
-            xalign=0,
-            hexpand=True,
-            ellipsize=Pango.EllipsizeMode.END,
-            css_classes=["ps5-term-title"],
-        )
-        header.append(self.title)
+        if page_mode:
+            header.append(Gtk.Box(hexpand=True))
+        else:
+            header.append(Gtk.Image.new_from_icon_name("utilities-terminal-symbolic"))
+            self.title = Gtk.Label(
+                label=i18n.T("terminal.title"),
+                xalign=0,
+                hexpand=True,
+                ellipsize=Pango.EllipsizeMode.END,
+                css_classes=["ps5-term-title"],
+            )
+            header.append(self.title)
+        if page_mode:
+            self.title = Gtk.Label(
+                label=i18n.T("terminal.title"),
+                visible=False,
+            )
         self.spinner = Gtk.Spinner(visible=False, valign=Gtk.Align.CENTER)
         header.append(self.spinner)
         self.stop_button = self._button(
@@ -80,6 +93,85 @@ class TerminalPane(Gtk.Box):
         scroller.set_child(self.view)
         self.append(scroller)
         self._append(i18n.T("terminal.hint"), "info")
+
+        self.entry = None
+        self.send_button = None
+        if page_mode:
+            self._build_input()
+
+    # ------------------------------------------------------------------ saisie
+    def _build_input(self) -> None:
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        row.add_css_class("ps5-term-input")
+        self.entry = Gtk.Entry(
+            hexpand=True,
+            placeholder_text=i18n.T("terminal.input.placeholder"),
+            valign=Gtk.Align.CENTER,
+        )
+        self.entry.connect("activate", lambda *_: self._submit())
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_key)
+        self.entry.add_controller(keys)
+        self.send_button = Gtk.Button(
+            icon_name="go-next-symbolic",
+            tooltip_text=i18n.T("terminal.send"),
+            valign=Gtk.Align.CENTER,
+            css_classes=["suggested-action"],
+        )
+        self.send_button.connect("clicked", lambda *_: self._submit())
+        row.append(self.entry)
+        row.append(self.send_button)
+        self.append(row)
+
+    def _on_key(self, _controller, keyval, _keycode, state) -> bool:
+        if self.entry is None:
+            return False
+        if state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK):
+            return False
+        if keyval == Gdk.KEY_Up and self.history:
+            self._history_index = max(0, self._history_index - 1)
+            self.entry.set_text(self.history[self._history_index])
+            self.entry.set_position(-1)
+            return True
+        if keyval == Gdk.KEY_Down and self.history:
+            self._history_index = min(len(self.history), self._history_index + 1)
+            if self._history_index >= len(self.history):
+                self.entry.set_text("")
+            else:
+                self.entry.set_text(self.history[self._history_index])
+            self.entry.set_position(-1)
+            return True
+        return False
+
+    def _submit(self) -> None:
+        if self.entry is None:
+            return
+        command = self.entry.get_text().strip()
+        if not command:
+            return
+        try:
+            self.controller.run_command(command)
+        except Exception as exc:  # noqa: BLE001 - ValueError / ActionError
+            if self.on_error is not None:
+                self.on_error(str(exc))
+            return
+        if not self.history or self.history[-1] != command:
+            self.history.append(command)
+        self._history_index = len(self.history)
+        self.entry.set_text("")
+
+    def _set_input_sensitive(self, sensitive: bool) -> None:
+        if self.entry is not None:
+            self.entry.set_sensitive(sensitive)
+        if self.send_button is not None:
+            self.send_button.set_sensitive(sensitive)
+
+    def focus_input(self) -> None:
+        if self.entry is not None and self.entry.get_sensitive():
+            try:
+                self.entry.grab_focus()
+            except Exception:  # noqa: BLE001
+                pass
 
     def _button(self, icon_name: str, tooltip: str, callback, css: list[str] | None = None) -> Gtk.Button:
         button = Gtk.Button.new_from_icon_name(icon_name)
@@ -148,6 +240,7 @@ class TerminalPane(Gtk.Box):
         self.stop_button.set_sensitive(True)
         self.progress.set_visible(True)
         self.set_fraction(None)
+        self._set_input_sensitive(False)
 
     def set_fraction(self, fraction: float | None) -> None:
         if fraction is None:
@@ -163,3 +256,10 @@ class TerminalPane(Gtk.Box):
         self.progress.set_fraction(0.0)
         self.title.set_label(i18n.T("terminal.title"))
         self.title.set_tooltip_text(None)
+        self._set_input_sensitive(True)
+        if self.page_mode:
+            GLib.idle_add(self._focus_idle)
+
+    def _focus_idle(self) -> bool:
+        self.focus_input()
+        return False

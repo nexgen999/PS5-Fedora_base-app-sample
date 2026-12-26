@@ -54,6 +54,9 @@ TERMINAL_CSS = """
   background-color: alpha(currentColor, 0.09);
   font-weight: 600;
 }
+.ps5-term-input {
+  padding: 8px 10px;
+}
 """
 
 
