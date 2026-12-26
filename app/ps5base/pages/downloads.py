@@ -11,7 +11,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from .. import i18n, paths  # noqa: E402
-from .common import icon_button, open_folder  # noqa: E402
+from .common import WidePage, icon_button, open_folder  # noqa: E402
 
 STATUS_KEYS = {
     "queued": "downloads.status.queued",
@@ -41,20 +41,17 @@ class DownloadsPage(Adw.NavigationPage):
         self.controller = window.controller
         self._rows: list[Gtk.Widget] = []
 
-        toolbar = Adw.ToolbarView()
-        header = Adw.HeaderBar()
-        header.set_title_widget(Adw.WindowTitle(title=i18n.T("downloads.title")))
-        header.pack_end(
-            icon_button(
+        # Boutons affichés dans la barre du haut quand cette page est ouverte.
+        self.header_buttons = [
+            (
                 "folder-open-symbolic",
                 i18n.T("downloads.open_folder"),
                 lambda: open_folder(paths.DOWNLOADS_DIR),
-            )
-        )
-        header.pack_end(icon_button("user-trash-symbolic", i18n.T("downloads.clear"), self._clear))
-        toolbar.add_top_bar(header)
+            ),
+            ("user-trash-symbolic", i18n.T("downloads.clear"), self._clear),
+        ]
 
-        page = Adw.PreferencesPage()
+        page = WidePage()
         add_group = Adw.PreferencesGroup(
             title=i18n.T("downloads.add"), description=i18n.T("downloads.add.sub")
         )
@@ -71,8 +68,7 @@ class DownloadsPage(Adw.NavigationPage):
         self._empty_row = Adw.ActionRow(
             title=i18n.T("downloads.empty"), subtitle=i18n.T("downloads.empty.sub")
         )
-        toolbar.set_content(page)
-        self.set_child(toolbar)
+        self.set_child(page)
         self.rebuild_list()
 
     # ------------------------------------------------------------------ actions

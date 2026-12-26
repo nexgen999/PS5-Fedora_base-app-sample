@@ -12,10 +12,12 @@ First version of the common base and of the demo application.
 
 ### Interface
 
-- GTK 4 / Libadwaita window with icon and title centred, version, update
-  button and terminal icon on the right.
+- GTK 4 / Libadwaita window with one single top bar: app logo and title in
+  the sidebar, page name in the centre, version pill, update button and
+  terminal icon on the right.
 - Sidebar with "Home" first, then the app pages.
-- Home with 3 tabs: Information, Updates, Settings.
+- Home with a large centred logo, title, version, 3 centred tabs
+  (Information, Updates, Settings) and wide centred columns.
 - Terminal on the right, collapsible, coloured log, commands, copy, clear.
 - Progress bar always available at the bottom of the window.
 - Release notes full screen inside the app, with a back arrow.
