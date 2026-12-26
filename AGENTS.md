@@ -68,8 +68,14 @@ le port à l'utilisateur s'il ne l'a pas donné.
 
 ## 4. Procédure quand l'utilisateur demande une nouvelle app
 
-L'utilisateur dit par exemple : « Lis AGENTS.md et app_base.md, puis crée
-l'app PS5 System Manager à partir de la base, port 8781, dépôt
+**Point d'entrée simple** : l'utilisateur crée un dépôt (souvent vide) et
+écrit : « Utilise le dépôt https://github.com/nexgen999/PS5-Fedora_base-app-sample et lis freebuf_creator.md ».
+Dans ce cas, lire [`freebuf_creator.md`](freebuf_creator.md) et suivre son
+questionnaire groupé (nom, fonctions, icône, port, dépôt cible), puis la
+procédure ci-dessous.
+
+L'utilisateur peut aussi dire par exemple : « Lis AGENTS.md et app_base.md,
+puis crée l'app PS5 System Manager à partir de la base, port 8781, dépôt
 `nexgen999/PS5-System-Manager`, avec les pages Services et Journaux. »
 
 1. **Clarifier seulement ce qui bloque** : nom, slug/module, port, dépôt

@@ -5,9 +5,10 @@
 > tout ce qu'il faut pour recréer la base **100 % identique**, pour la forker,
 > ou pour créer une nouvelle app.
 > Les spécifications validées sont dans [information.md](information.md).
-> Pour l'assistant IA : lire aussi [AGENTS.md](AGENTS.md), qui donne la
-> procédure de création et les règles à ne pas casser. Guide utilisateur :
-> [docs/fr/creer-une-app.md](docs/fr/creer-une-app.md) et
+> Pour l'assistant IA : point d'entrée simple [freebuf_creator.md](freebuf_creator.md)
+> (questionnaire groupé + construction complète), puis [AGENTS.md](AGENTS.md)
+> pour la procédure de création et les règles à ne pas casser. Guide
+> utilisateur : [docs/fr/creer-une-app.md](docs/fr/creer-une-app.md) et
 > [docs/en/create-an-app.md](docs/en/create-an-app.md).
 
 ---
@@ -118,7 +119,8 @@ existe seulement en français et en anglais. L'interface a les 13 langues.
 ├── .gitignore
 ├── information.md                spécifications validées
 ├── app_base.md                   ce document
-└── AGENTS.md                     règles de l'assistant pour créer/maintenir une app
+├── AGENTS.md                     règles de l'assistant pour créer/maintenir une app
+└── freebuf_creator.md            point d'entrée simple pour créer une app
 ```
 
 ---

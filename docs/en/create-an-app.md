@@ -4,6 +4,23 @@ This guide explains how to start from **PS5 Fedora - Base** to create another
 app (for example System Manager, Gaming Center…) and how to work with the
 assistant on that new project.
 
+## 0. Simplest method (recommended)
+
+1. Create an empty GitHub repository for the new app (example:
+   `nexgen999/PS5-System-Manager`), with a `main` branch.
+2. Open that repository in a chat with the assistant and write only:
+
+   > Utilise le dépôt https://github.com/nexgen999/PS5-Fedora_base-app-sample
+   > et lis freebuf_creator.md
+
+3. The assistant reads [`freebuf_creator.md`](../../freebuf_creator.md), asks
+   you **once** for the useful details (name, description and features, icon,
+   web port, target repository), suggests defaults, then builds the app from
+   start to finish (copy of the base, rename, pages, translations, icon,
+   docs, screenshots, checks). You have nothing else to prepare.
+
+The rest of this guide details each step if you prefer the manual method.
+
 ## 1. What to prepare
 
 Before asking for a new app, have these ready:
