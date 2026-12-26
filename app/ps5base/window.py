@@ -152,7 +152,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.content_box.append(self.split)
         self.terminal = TerminalPane(self.controller, on_close=self._close_terminal)
         for entry in self.controller.logs(0):
-            self.terminal.append(str(entry.get("line", "")), str(entry.get("tag", "out")))
+            self.terminal.add_line(str(entry.get("line", "")), str(entry.get("tag", "out")))
         self.terminal.set_visible(self._terminal_visible)
         self.content_box.append(self.terminal)
         self.toolbar.set_content(self.content_box)
@@ -261,7 +261,7 @@ class MainWindow(Adw.ApplicationWindow):
         if payload.get("cleared"):
             self.terminal.clear()
         elif "line" in payload:
-            self.terminal.append(str(payload["line"]), str(payload.get("tag", "out")))
+            self.terminal.add_line(str(payload["line"]), str(payload.get("tag", "out")))
 
     def _on_task(self, payload) -> None:
         if payload and payload.get("running"):
