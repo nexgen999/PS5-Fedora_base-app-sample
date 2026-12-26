@@ -12,7 +12,7 @@ from gi.repository import Adw, Gdk, Gtk  # noqa: E402
 
 from .. import i18n, paths  # noqa: E402
 from ..controller import ActionError  # noqa: E402
-from .common import icon_button, open_uri  # noqa: E402
+from .common import WidePage, icon_button, open_uri  # noqa: E402
 from .settings_widgets import SchemaForm  # noqa: E402
 
 
@@ -42,7 +42,7 @@ def web_url(controller) -> str:
     return f"http://{host}:{int(web.get('port') or 0)}/"
 
 
-class InfoTab(Adw.PreferencesPage):
+class InfoTab(WidePage):
     def __init__(self, window) -> None:
         super().__init__()
         self.window = window
@@ -132,7 +132,7 @@ class InfoTab(Adw.PreferencesPage):
             self.account_row.set_subtitle(i18n.T("info.account.open"))
 
 
-class UpdatesTab(Adw.PreferencesPage):
+class UpdatesTab(WidePage):
     def __init__(self, window) -> None:
         super().__init__()
         self.window = window
@@ -272,7 +272,7 @@ class AccountGroup(Adw.PreferencesGroup):
         self.remove_button.set_sensitive(bool(account["protected"]))
 
 
-class SettingsTab(Adw.PreferencesPage):
+class SettingsTab(WidePage):
     def __init__(self, window) -> None:
         super().__init__()
         self.window = window
@@ -293,18 +293,45 @@ class HomePage(Adw.NavigationPage):
         super().__init__(title=i18n.T("nav.home"), tag="home")
         self.window = window
         self.controller = window.controller
-        self.toolbar = Adw.ToolbarView()
-        self.set_child(self.toolbar)
 
-        header = Adw.HeaderBar()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+
+        # En-tête centré : grand logo, titre de l'app, version installée.
+        hero = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            halign=Gtk.Align.CENTER,
+            spacing=6,
+            margin_top=20,
+            margin_bottom=10,
+        )
+        icon_path = paths.icon_file(128)
+        if icon_path is not None:
+            icon = Gtk.Image.new_from_file(str(icon_path))
+        else:
+            icon = Gtk.Image.new_from_icon_name(paths.APP_SLUG)
+        icon.set_pixel_size(96)
+        title = Gtk.Label(label=paths.APP_NAME, css_classes=["title-1"])
+        subtitle = Gtk.Label(
+            label=i18n.T("home.subtitle", version=paths.APP_VERSION),
+            css_classes=["dim-label"],
+            wrap=True,
+            justify=Gtk.Justification.CENTER,
+        )
+        hero.append(icon)
+        hero.append(title)
+        hero.append(subtitle)
+        box.append(hero)
+
+        # Les 3 onglets, centrés sous le titre.
         self.stack = Adw.ViewStack()
         try:
             switcher = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
         except TypeError:
             switcher = Adw.ViewSwitcher()
             switcher.set_stack(self.stack)
-        header.set_title_widget(switcher)
-        self.toolbar.add_top_bar(header)
+        switcher_box = Gtk.Box(halign=Gtk.Align.CENTER, margin_bottom=6)
+        switcher_box.append(switcher)
+        box.append(switcher_box)
 
         self.info_tab = InfoTab(window)
         self.updates_tab = UpdatesTab(window)
@@ -324,7 +351,9 @@ class HomePage(Adw.NavigationPage):
             i18n.T("home.tab.settings"),
             "emblem-system-symbolic",
         )
-        self.toolbar.set_content(self.stack)
+        self.stack.set_vexpand(True)
+        box.append(self.stack)
+        self.set_child(box)
 
     def current_tab(self) -> str:
         return str(self.stack.get_visible_child_name() or "info")

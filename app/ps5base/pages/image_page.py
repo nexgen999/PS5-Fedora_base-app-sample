@@ -18,11 +18,6 @@ class ImagePage(Adw.NavigationPage):
     def __init__(self, window, path: str | Path) -> None:
         super().__init__(title=i18n.T("image.title"), tag="image")
         self.window = window
-        toolbar = Adw.ToolbarView()
-        header = Adw.HeaderBar()
-        header.set_title_widget(Adw.WindowTitle(title=Path(path).name))
-        toolbar.add_top_bar(header)
         self.viewer = ImageViewer(window)
-        toolbar.set_content(self.viewer)
-        self.set_child(toolbar)
+        self.set_child(self.viewer)
         self.viewer.open(path)

@@ -54,67 +54,30 @@ class MainWindow(Adw.ApplicationWindow):
     def _build(self) -> None:
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.set_content(root)
-        self.toolbar = Adw.ToolbarView()
-        self.toast_overlay = Adw.ToastOverlay(child=self.toolbar, vexpand=True)
-        root.append(self.toast_overlay)
 
-        header = Adw.HeaderBar()
-        title_box = Gtk.Box(spacing=8)
-        icon_path = paths.icon_file(64)
-        if icon_path is not None:
-            title_icon = Gtk.Image.new_from_file(str(icon_path))
-        else:
-            title_icon = Gtk.Image.new_from_icon_name(paths.APP_SLUG)
-        title_icon.set_pixel_size(24)
-        title_label = Gtk.Label(label=paths.APP_NAME, css_classes=["title"])
-        title_box.append(title_icon)
-        title_box.append(title_label)
-        header.set_title_widget(title_box)
-
-        self.version_label = Gtk.Label(
-            label=f"v{paths.APP_VERSION}",
-            css_classes=["dim-label"],
-            valign=Gtk.Align.CENTER,
-            tooltip_text=i18n.T("header.version.tip"),
-        )
-        self.update_button = Gtk.Button(
-            icon_name="software-update-available-symbolic",
-            tooltip_text=i18n.T("header.update.tip"),
-            valign=Gtk.Align.CENTER,
-            css_classes=["flat"],
-        )
-        self.update_button.connect("clicked", self._on_update_clicked)
-        self.terminal_button = Gtk.ToggleButton(
-            icon_name="utilities-terminal-symbolic",
-            tooltip_text=i18n.T("header.terminal.tip"),
-            valign=Gtk.Align.CENTER,
-        )
-        self.terminal_button.set_active(self._terminal_visible)
-        self.terminal_button.connect("toggled", self._on_terminal_toggled)
-        # De gauche à droite : version, bouton de mise à jour, icône terminal.
-        header.pack_end(self.terminal_button)
-        header.pack_end(self.update_button)
-        header.pack_end(self.version_label)
-        self.toolbar.add_top_bar(header)
-
-        self.global_bar = Gtk.ProgressBar(visible=False)
-        self.toolbar.add_bottom_bar(self.global_bar)
-
-        self.pages = {
-            "home": HomePage(self),
-            "demo": DemoPage(self),
-            "downloads": DownloadsPage(self),
-        }
-
-        # Barre latérale : « Accueil » toujours en premier.
         self.split = Adw.NavigationSplitView()
         try:
-            self.split.set_min_sidebar_width(210)
-            self.split.set_max_sidebar_width(270)
+            self.split.set_min_sidebar_width(230)
+            self.split.set_max_sidebar_width(290)
         except AttributeError:
             pass
+
+        # Barre latérale : logo + titre de l'app, puis « Accueil » toujours en premier.
         sidebar_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        sidebar_box.append(Adw.HeaderBar())
+        sidebar_header = Adw.HeaderBar()
+        brand = Gtk.Box(spacing=8)
+        brand_icon_path = paths.icon_file(64)
+        if brand_icon_path is not None:
+            brand_icon = Gtk.Image.new_from_file(str(brand_icon_path))
+        else:
+            brand_icon = Gtk.Image.new_from_icon_name(paths.APP_SLUG)
+        brand_icon.set_pixel_size(24)
+        brand_label = Gtk.Label(label=paths.APP_NAME, css_classes=["title"])
+        brand.append(brand_icon)
+        brand.append(brand_label)
+        sidebar_header.set_title_widget(brand)
+        sidebar_box.append(sidebar_header)
+
         self.sidebar_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         self.sidebar_list.add_css_class("navigation-sidebar")
         self._sidebar_rows: dict[str, Gtk.ListBoxRow] = {}
@@ -143,8 +106,64 @@ class MainWindow(Adw.ApplicationWindow):
         )
         self.split.set_sidebar(sidebar_page)
 
+        # Une seule barre du haut pour le contenu : titre de la page, version,
+        # bouton de mise à jour, bouton terminal.
+        self.toolbar = Adw.ToolbarView()
+        self.header = Adw.HeaderBar()
+        self.header_title = Adw.WindowTitle(title=i18n.T("nav.home"))
+        self.header.set_title_widget(self.header_title)
+        self.back_button = Gtk.Button(
+            icon_name="go-previous-symbolic",
+            tooltip_text=i18n.T("common.back"),
+            valign=Gtk.Align.CENTER,
+            css_classes=["flat"],
+            visible=False,
+        )
+        self.back_button.connect("clicked", self._on_back_clicked)
+        self.header.pack_start(self.back_button)
+        self.actions_box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+        self.header.pack_start(self.actions_box)
+
+        self.version_label = Gtk.Label(
+            label=f"v{paths.APP_VERSION}",
+            css_classes=["ps5-version-pill"],
+            valign=Gtk.Align.CENTER,
+            tooltip_text=i18n.T("header.version.tip"),
+        )
+        self.update_button = Gtk.Button(
+            icon_name="software-update-available-symbolic",
+            tooltip_text=i18n.T("header.update.tip"),
+            valign=Gtk.Align.CENTER,
+            css_classes=["flat"],
+        )
+        self.update_button.connect("clicked", self._on_update_clicked)
+        self.terminal_button = Gtk.ToggleButton(
+            icon_name="utilities-terminal-symbolic",
+            tooltip_text=i18n.T("header.terminal.tip"),
+            valign=Gtk.Align.CENTER,
+        )
+        self.terminal_button.set_active(self._terminal_visible)
+        self.terminal_button.connect("toggled", self._on_terminal_toggled)
+        # De gauche à droite : version, bouton de mise à jour, icône terminal.
+        self.header.pack_end(self.terminal_button)
+        self.header.pack_end(self.update_button)
+        self.header.pack_end(self.version_label)
+        self.toolbar.add_top_bar(self.header)
+
+        self.global_bar = Gtk.ProgressBar(visible=False)
+        self.toolbar.add_bottom_bar(self.global_bar)
+
+        self.pages = {
+            "home": HomePage(self),
+            "demo": DemoPage(self),
+            "downloads": DownloadsPage(self),
+        }
+
         self.nav = Adw.NavigationView()
-        content_page = Adw.NavigationPage(child=self.nav, title=paths.APP_NAME, tag="content")
+        self.toolbar.set_content(self.nav)
+        content_page = Adw.NavigationPage(
+            child=self.toolbar, title=paths.APP_NAME, tag="content"
+        )
         self.split.set_content(content_page)
         self.split.set_hexpand(True)
 
@@ -155,7 +174,14 @@ class MainWindow(Adw.ApplicationWindow):
             self.terminal.add_line(str(entry.get("line", "")), str(entry.get("tag", "out")))
         self.terminal.set_visible(self._terminal_visible)
         self.content_box.append(self.terminal)
-        self.toolbar.set_content(self.content_box)
+
+        self.toast_overlay = Adw.ToastOverlay(child=self.content_box, vexpand=True)
+        root.append(self.toast_overlay)
+
+        try:
+            self.nav.connect("notify::visible-page", lambda *_: self._sync_header())
+        except Exception:  # noqa: BLE001
+            pass
 
         target = self._current_tag if self._current_tag in self._sidebar_rows else "home"
         row = self._sidebar_rows.get(target) or self._sidebar_rows.get("home")
@@ -183,18 +209,65 @@ class MainWindow(Adw.ApplicationWindow):
             self.split.set_show_content(True)
         except AttributeError:
             pass
+        self._sync_header(page)
+
+    def _on_back_clicked(self, *_args) -> None:
+        try:
+            self.nav.pop()
+        except Exception:  # noqa: BLE001
+            pass
+        self._sync_header()
+
+    def _sync_header(self, page=None) -> None:
+        """Titre de la page, flèche de retour et actions propres à la page."""
+        if page is None:
+            try:
+                page = self.nav.get_visible_page()
+            except Exception:  # noqa: BLE001
+                page = None
+        title = ""
+        if page is not None:
+            try:
+                title = str(page.get_title() or "")
+            except Exception:  # noqa: BLE001
+                title = ""
+        if not title:
+            title = paths.APP_NAME
+        self.header_title.set_title(title)
+
+        depth = 1
+        try:
+            depth = int(self.nav.get_navigation_stack().get_n_items())
+        except Exception:  # noqa: BLE001
+            pass
+        self.back_button.set_visible(depth > 1)
+
+        child = self.actions_box.get_first_child()
+        while child is not None:
+            next_child = child.get_next_sibling()
+            self.actions_box.remove(child)
+            child = next_child
+        for icon_name, tooltip, callback in getattr(page, "header_buttons", []) or []:
+            button = Gtk.Button.new_from_icon_name(icon_name)
+            button.set_tooltip_text(tooltip)
+            button.set_valign(Gtk.Align.CENTER)
+            button.add_css_class("flat")
+            button.connect("clicked", lambda *_, cb=callback: cb())
+            self.actions_box.append(button)
 
     def open_changelog(self) -> None:
         try:
             self.nav.push(ChangelogPage(self))
         except Exception:  # noqa: BLE001
             pass
+        self._sync_header()
 
     def open_image(self, path) -> None:
         try:
             self.nav.push(ImagePage(self, path))
         except Exception:  # noqa: BLE001
             pass
+        self._sync_header()
 
     # ------------------------------------------------------------------ en-tête
     def _on_terminal_toggled(self, button) -> None:

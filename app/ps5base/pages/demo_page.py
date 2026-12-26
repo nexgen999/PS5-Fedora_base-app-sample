@@ -9,7 +9,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from .. import i18n, paths  # noqa: E402
-from .common import icon_button  # noqa: E402
+from .common import WidePage, icon_button  # noqa: E402
 
 
 class DemoPage(Adw.NavigationPage):
@@ -18,14 +18,7 @@ class DemoPage(Adw.NavigationPage):
         self.window = window
         self.controller = window.controller
 
-        toolbar = Adw.ToolbarView()
-        header = Adw.HeaderBar()
-        header.set_title_widget(
-            Adw.WindowTitle(title=i18n.T("demo.title"), subtitle=i18n.T("demo.subtitle"))
-        )
-        toolbar.add_top_bar(header)
-
-        page = Adw.PreferencesPage()
+        page = WidePage()
         group = Adw.PreferencesGroup(
             title=i18n.T("demo.section.actions"),
             description=i18n.T("demo.section.actions.sub"),
@@ -73,8 +66,7 @@ class DemoPage(Adw.NavigationPage):
         group.add(download_row)
 
         page.add(group)
-        toolbar.set_content(page)
-        self.set_child(toolbar)
+        self.set_child(page)
         self.reload()
 
     def _action(self, name: str) -> None:

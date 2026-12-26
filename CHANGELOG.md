@@ -12,10 +12,12 @@ Première version de la base commune et de l'application de démonstration.
 
 ### Interface
 
-- Fenêtre GTK 4 / Libadwaita avec titre et icône au centre, version, bouton
-  de mise à jour et icône terminal à droite.
+- Fenêtre GTK 4 / Libadwaita avec une seule barre en haut : logo et titre de
+  l'app dans la barre latérale, nom de la page au centre, version en pastille,
+  bouton de mise à jour et icône terminal à droite.
 - Barre latérale avec « Accueil » en premier, puis les pages de l'app.
-- Accueil à 3 onglets : Informations, Mises à jour, Réglages.
+- Accueil avec grand logo centré, titre, version, 3 onglets (Informations,
+  Mises à jour, Réglages) centrés et colonnes larges centrées.
 - Terminal à droite, repliable, journal coloré, commandes, copier, effacer.
 - Barre de progression toujours disponible en bas de la fenêtre.
 - Notes de version en plein écran dans l'application, avec retour.

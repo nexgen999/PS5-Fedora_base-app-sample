@@ -48,6 +48,12 @@ TERMINAL_CSS = """
 .ps5-img-toolbar {
   padding: 8px;
 }
+.ps5-version-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.09);
+  font-weight: 600;
+}
 """
 
 
