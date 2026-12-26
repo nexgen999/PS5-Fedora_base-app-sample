@@ -99,7 +99,7 @@ existe seulement en français et en anglais. L'interface a les 13 langues.
 │   ├── fr/guide.md               documentation complète (français)
 │   ├── en/guide.md               documentation complète (anglais)
 │   ├── mockup/mockup.py          frame / batch / placeholder (Pillow, dev seulement)
-│   └── screenshots/              web-*.png = captures réelles de la page web ; mockup-web-*.png = encadrées ; mockup-{accueil,demo,telechargements,changelog}.png = cadres d'attente (fenêtre GTK)
+│   └── screenshots/              web-*.png / gtk-*.png = captures réelles (page web / fenêtre GTK) ; mockup-*.png = encadrées
 ├── tools/
 │   ├── make_icon.py              icône SVG + PNG (Pillow, dev seulement)
 │   └── translate.py              check / missing / fix des langues
@@ -376,11 +376,12 @@ HOME=$(mktemp -d) bash install.sh --no-deps      # ou XDG_* pointant sur un doss
 ```
 
    puis `--uninstall` et vérifier que `~/.config/<slug>` reste.
-6. Captures : la page web est déjà capturée (`docs/screenshots/web-*.png` puis
-   `docs/mockup/mockup.py frame` en `mockup-web-*.png`). Pour la fenêtre GTK (si
-   l'interface change) : vraie capture sur Fedora puis `mockup.py frame`
-   (remplacer les cadres d'attente `mockup-accueil.png`, `mockup-demo.png`,
-   `mockup-telechargements.png`, `mockup-changelog.png`).
+6. Captures : la page web est capturée (`docs/screenshots/web-*.png` puis
+   `mockup.py frame` en `mockup-web-*.png`). La fenêtre GTK est capturée pour
+   de vrai aussi : `docs/screenshots/gtk-*.png` (`-fr` et `-en`) encadrées en
+   `mockup-accueil.png`, `mockup-terminal.png`, `mockup-demo.png`,
+   `mockup-telechargements.png`, `mockup-changelog.png` (+ variantes `-en`).
+   Si l'interface change : refaire la capture puis `mockup.py frame`.
 7. Publier seulement quand l'utilisateur le demande : tag `v<version>` →
    le workflow construit archive + RPM + AppImage, met le badge et crée la
    release.
@@ -481,11 +482,12 @@ démo = icône 512 ; URL d'exemple de téléchargement = icône 256 sur `main`.
 
 ## 10. Limites connues et points à finir (état v0.0.1)
 
-- Interface GTK non lancée ici : à tester sur Fedora en premier.
+- Interface GTK vérifiée ici avec GTK 4.14 / Libadwaita 1.5 et capturée pour
+  de vrai ; reste à valider sur Fedora.
 - Captures d'écran : la page web a 13 captures réelles (`docs/screenshots/web-*.png`,
-  encadrées en `mockup-web-*.png`) ; la fenêtre GTK n'a que des cadres
-  d'attente (`docs/mockup/mockup.py placeholder`) à remplacer par de vraies
-  captures sur Fedora.
+  encadrées en `mockup-web-*.png`) ; la fenêtre GTK a 5 captures réelles par
+  langue (`docs/screenshots/gtk-*.png`, `-fr` et `-en`), encadrées en
+  `mockup-{accueil,terminal,demo,telechargements,changelog}.png` (+ `-en`).
 - Build RPM et AppImage : à faire par la CI (`.github/workflows/release.yml`)
   sur un tag `v0.0.1` ; rien n'a été publié.
 - AppImage : nécessite FUSE (sinon `--appimage-extract-and-run`) et une

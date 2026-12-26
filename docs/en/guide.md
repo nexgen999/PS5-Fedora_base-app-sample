@@ -237,10 +237,13 @@ Pillow is needed for this tool (`pip install --user pillow`).
 For the **web page**, start the app, open the page in a browser
 (`http://127.0.0.1:8780` on the same computer) and take your screenshots. The
 raw captures are saved in `docs/screenshots/web-*.png` (1440 × 900;
-820 × 1100 for the tablet), then framed as `mockup-web-*.png`. In the README,
-those web images are real; the GTK window images (`mockup-accueil.png`,
-`mockup-demo.png`, `mockup-telechargements.png`, `mockup-changelog.png`) are
-still placeholder frames.
+820 × 1100 for the tablet), then framed as `mockup-web-*.png`.
+
+For the **GTK window**, take a real screenshot of the open app (1280 × 800),
+save it in `docs/screenshots/gtk-*.png` (`-fr` and `-en`), then frame it as
+`mockup-accueil.png`, `mockup-terminal.png`, `mockup-demo.png`,
+`mockup-telechargements.png` or `mockup-changelog.png` (plus the `-en`
+variants). All these README images are real.
 
 ## 14. Troubleshooting
 

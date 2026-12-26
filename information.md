@@ -407,11 +407,12 @@ ligne, favicon ajouté, doublon de badge retiré. 13 captures réelles
 (`docs/screenshots/web-*.png`) et 13 images encadrées `mockup-web-*.png` sont
 dans le dépôt et le README.
 
-Non testé ici (pas de GTK ni d'écran dans le nuage) : l'interface GTK
-elle-même (ses images restent des cadres d'attente `mockup-accueil.png`,
-`mockup-demo.png`, `mockup-telechargements.png`, `mockup-changelog.png`), le
-build RPM/AppImage par la CI. Voir `app_base.md` §10 pour la liste des points
-à finir.
+L'interface GTK est vérifiée dans un environnement GTK 4.14 / Libadwaita 1.5
+et capturée pour de vrai : images brutes `docs/screenshots/gtk-*.png` (`-fr`
+et `-en`) et mockups `mockup-accueil.png`, `mockup-terminal.png`,
+`mockup-demo.png`, `mockup-telechargements.png`, `mockup-changelog.png` (+ `-en`)
+dans le dépôt et le README. Reste à vérifier sur Fedora : le build RPM/AppImage
+par la CI. Voir `app_base.md` §10 pour la liste des points à finir.
 
 Hors périmètre de la v0.0.1, comme décidé : les anciennes apps restent telles
 quelles ; elles seront migrées plus tard, une par une, pour profiter de l'accès
