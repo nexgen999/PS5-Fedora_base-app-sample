@@ -113,10 +113,14 @@ sont conservés.
 
 ## Créer une app
 
-Pour créer une nouvelle app à partir de cette base : copie ce dépôt (fork ou
-modèle GitHub), puis demande à l'assistant de partir de la base avec
-`AGENTS.md` et `app_base.md`. Le guide [Créer une nouvelle app](docs/fr/creer-une-app.md)
-détaille la préparation, la demande, les tests sur Fedora et la publication.
+Méthode simple : crée un dépôt vide sur GitHub, puis dis à l'assistant :
+
+> Utilise le dépôt https://github.com/nexgen999/PS5-Fedora_base-app-sample et lis freebuf_creator.md
+
+L'assistant lit [`freebuf_creator.md`](freebuf_creator.md), pose une seule
+fois les questions (nom, fonctions, icône, port) puis construit l'app. Le
+guide [Créer une nouvelle app](docs/fr/creer-une-app.md) détaille aussi la
+méthode manuelle.
 
 ## Spécificités
 
@@ -182,6 +186,7 @@ tools/               icône (make_icon.py), langues (translate.py)
 information.md       spécifications validées de la base
 app_base.md          mode d'emploi de la base (créer ou forker une app)
 AGENTS.md            règles pour l'assistant : créer et maintenir une app
+freebuf_creator.md   point d'entrée simple : créer une app à partir de la base
 CHANGELOG.md         notes de version (français)
 CHANGELOG_en.md      release notes (English)
 ```
