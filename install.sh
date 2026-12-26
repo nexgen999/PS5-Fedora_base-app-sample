@@ -108,7 +108,7 @@ if [ -z "$SOURCE" ]; then
     fi
     TMP_DIR="$(mktemp -d)"
     echo "Téléchargement de la dernière version…"
-    if curl -fsSL "https://github.com/$REPO/releases/latest/download/$SLUG-latest.tar.gz" -o "$TMP_DIR/$SLUG.tar.gz"; then
+    if curl -fsSL "https://github.com/$REPO/releases/latest/download/$SLUG-latest.tar.gz" -o "$TMP_DIR/$SLUG.tar.gz" 2>/dev/null; then
         tar -xzf "$TMP_DIR/$SLUG.tar.gz" -C "$TMP_DIR"
     else
         echo "Release introuvable : téléchargement de la branche $BRANCH…"
@@ -141,6 +141,37 @@ fi
 
 # --------------------------------------------------------------- copie
 echo "Installation dans $PREFIX…"
+
+# Arrête une ancienne instance encore ouverte avant de remplacer les fichiers.
+# On regarde le script lancé par chaque processus (chemin résolu) pour ne
+# jamais tuer un autre programme.
+stop_running_instances() {
+    local target dir pid arg real
+    target="$(readlink -f "$PREFIX/$SLUG" 2>/dev/null || printf '%s' "$PREFIX/$SLUG")"
+    for dir in /proc/[0-9]*; do
+        pid="${dir#/proc/}"
+        [ "$pid" = "$$" ] && continue
+        [ -r "$dir/cmdline" ] || continue
+        [ "$(stat -c %u "$dir" 2>/dev/null || echo 1)" = "$(id -u)" ] || continue
+        while IFS= read -r -d '' arg; do
+            case "$arg" in
+                *"$SLUG"*)
+                    case "$arg" in
+                        /*) real="$(readlink -f "$arg" 2>/dev/null || true)" ;;
+                        *) real="$(readlink -f "$dir/cwd/$arg" 2>/dev/null || true)" ;;
+                    esac
+                    if [ "$real" = "$target" ]; then
+                        kill "$pid" 2>/dev/null || true
+                        break
+                    fi
+                    ;;
+            esac
+        done < "$dir/cmdline" 2>/dev/null || true
+    done
+}
+stop_running_instances
+sleep 0.3
+
 NEW="$PREFIX.new.$$"
 rm -rf "$NEW"
 install -d -m 0755 "$NEW"
