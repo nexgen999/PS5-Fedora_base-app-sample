@@ -243,10 +243,13 @@ Pillow est nécessaire pour cet outil (`pip install --user pillow`).
 Pour la **page web**, lance l'application, ouvre la page dans un navigateur
 (`http://127.0.0.1:8780` sur la même machine) et fais tes captures. Les captures
 brutes sont enregistrées dans `docs/screenshots/web-*.png` (1440 × 900 ;
-820 × 1100 pour la tablette), puis encadrées en `mockup-web-*.png`. Dans le
-README, seul le tableau de bord est réel ; les images de la fenêtre GTK
-(`mockup-accueil.png`, `mockup-demo.png`, `mockup-telechargements.png`,
-`mockup-changelog.png`) sont encore des cadres d'attente.
+820 × 1100 pour la tablette), puis encadrées en `mockup-web-*.png`.
+
+Pour la **fenêtre GTK**, fais une capture réelle de l'application ouverte
+(1280 × 800) et enregistre-la dans `docs/screenshots/gtk-*.png` (`-fr` et
+`-en`), puis encadre-la en `mockup-accueil.png`, `mockup-terminal.png`,
+`mockup-demo.png`, `mockup-telechargements.png` ou `mockup-changelog.png`
+(et les variantes `-en`). Toutes ces images du README sont réelles.
 
 ## 14. En cas de problème
 

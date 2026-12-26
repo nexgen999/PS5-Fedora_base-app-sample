@@ -63,23 +63,24 @@ These screenshots come from the real web page, opened in a browser and driven
 through the local server API. The raw images (1440 × 900, and 820 × 1100 for
 the tablet) are in `docs/screenshots/web-*.png`.
 
-### GTK window of the application (placeholder frames)
+### GTK window of the application (real screenshots)
 
 <p align="center">
-  <img src="docs/screenshots/mockup-accueil.png" width="820" alt="Home">
+  <img src="docs/screenshots/mockup-accueil-en.png" width="820" alt="Home">
 </p>
 
 | Demo | Downloads |
 | --- | --- |
-| ![Demo](docs/screenshots/mockup-demo.png) | ![Downloads](docs/screenshots/mockup-telechargements.png) |
+| ![Demo](docs/screenshots/mockup-demo-en.png) | ![Downloads](docs/screenshots/mockup-telechargements-en.png) |
 
-| Release notes |
+| Terminal (full page) | Release notes |
 | --- | --- |
-| ![Release notes](docs/screenshots/mockup-changelog.png) |
+| ![Terminal](docs/screenshots/mockup-terminal-en.png) | ![Release notes](docs/screenshots/mockup-changelog-en.png) |
 
-> The GTK window has no real screenshot yet: the images above are placeholder
-> frames. On Fedora, start the app, take the screenshot, then frame it with
-> `docs/mockup/mockup.py frame` (see `docs/en/guide.md`).
+These screenshots come from the real GTK 4 / Libadwaita window: single top
+bar, centred home with logo and version, full-page terminal with command
+input, and an open-in-browser button on the web control. The raw images
+(1280 × 800) are in `docs/screenshots/gtk-*-en.png` (French: `-fr`).
 
 ## Installation
 

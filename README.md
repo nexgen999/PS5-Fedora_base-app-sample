@@ -64,7 +64,7 @@ Ces captures viennent de la vraie page web, ouverte dans un navigateur et
 pilotée par l'API du serveur local. Les images brutes (1440 × 900, et
 820 × 1100 pour la tablette) sont dans `docs/screenshots/web-*.png`.
 
-### Fenêtre GTK de l'application (cadres d'attente)
+### Fenêtre GTK de l'application (captures réelles)
 
 <p align="center">
   <img src="docs/screenshots/mockup-accueil.png" width="820" alt="Accueil">
@@ -74,13 +74,14 @@ pilotée par l'API du serveur local. Les images brutes (1440 × 900, et
 | --- | --- |
 | ![Démo](docs/screenshots/mockup-demo.png) | ![Téléchargements](docs/screenshots/mockup-telechargements.png) |
 
-| Notes de version |
-| --- |
-| ![Notes de version](docs/screenshots/mockup-changelog.png) |
+| Terminal (page pleine) | Notes de version |
+| --- | --- |
+| ![Terminal](docs/screenshots/mockup-terminal.png) | ![Notes de version](docs/screenshots/mockup-changelog.png) |
 
-> La fenêtre GTK n'a pas encore de capture réelle : les images ci-dessus sont
-> des cadres d'attente. Sur Fedora, lance l'application, fais la capture puis
-> encadre-la avec `docs/mockup/mockup.py frame` (voir `docs/fr/guide.md`).
+Ces captures viennent de la vraie fenêtre GTK 4 / Libadwaita : barre unique,
+accueil centré avec logo et version, page terminal pleine avec saisie de
+commandes, et bouton ouvrir dans le navigateur sur le contrôle web. Les images
+brutes (1280 × 800) sont dans `docs/screenshots/gtk-*.png` (`-fr` et `-en`).
 
 ## Installation
 
