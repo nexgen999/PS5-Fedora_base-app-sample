@@ -112,7 +112,8 @@ class TerminalPane(Gtk.Box):
             adjustment.set_value(max(0.0, adjustment.get_upper() - adjustment.get_page_size()))
         return False
 
-    def append(self, line: str, tag: str = "out") -> None:
+    def add_line(self, line: str, tag: str = "out") -> None:
+        # Ne pas nommer cette méthode « append » : elle masquerait Gtk.Box.append.
         self._append(line, tag)
 
     def clear(self) -> None:
