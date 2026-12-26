@@ -89,7 +89,8 @@ class SchemaForm:
                 climb_rate=1.0,
                 digits=0,
             )
-            row.connect("value-changed", self._on_spin, key)
+            # Adw.SpinRow n'a pas de signal « value-changed » : on écoute la propriété.
+            row.connect("notify::value", self._on_spin, key)
             return row
         if kind == "password":
             row = self._entry_row(title, subtitle, "", password=True)
@@ -140,7 +141,7 @@ class SchemaForm:
             self._report(exc)
             self.reload([key])
 
-    def _on_spin(self, row, key: str) -> None:
+    def _on_spin(self, row, _pspec, key: str) -> None:
         if self._loading:
             return
         try:

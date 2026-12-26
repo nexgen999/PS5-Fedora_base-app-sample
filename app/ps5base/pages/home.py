@@ -213,7 +213,7 @@ class AccountGroup(Adw.PreferencesGroup):
         self.controller = window.controller
         self.status_row = Adw.ActionRow(title=i18n.T("account.status"))
         self.user_row = Adw.EntryRow(title=i18n.T("account.user"))
-        self.password_row = Adw.PasswordEntryRow(title=i18n.T("account.password"))
+        self.password_row = self._password_row(i18n.T("account.password"))
         self.add(self.status_row)
         self.add(self.user_row)
         self.add(self.password_row)
@@ -231,6 +231,16 @@ class AccountGroup(Adw.PreferencesGroup):
         holder.set_child(buttons)
         self.add(holder)
         self.reload()
+
+    @staticmethod
+    def _password_row(title: str):
+        """Adw.PasswordEntryRow n'existe que depuis libadwaita 1.6."""
+        try:
+            return Adw.PasswordEntryRow(title=title)
+        except Exception:  # noqa: BLE001 - libadwaita plus ancienne
+            row = Adw.EntryRow(title=title)
+            row.set_input_purpose(Gtk.InputPurpose.PASSWORD)
+            return row
 
     def _save(self) -> None:
         user = self.user_row.get_text().strip()
