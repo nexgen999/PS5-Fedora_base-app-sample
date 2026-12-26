@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import traceback
 
 import gi
 
@@ -12,7 +13,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from . import demo, i18n, paths  # noqa: E402
+from . import demo, deps, i18n, paths  # noqa: E402
 from .controller import Controller  # noqa: E402
 from .theme import ThemeSync  # noqa: E402
 from .webserver import WebServer  # noqa: E402
@@ -21,9 +22,11 @@ from .window import MainWindow  # noqa: E402
 
 class BaseApplication(Adw.Application):
     def __init__(self, initial_page: str | None = None) -> None:
+        # Chaque lancement ouvre sa propre fenêtre : une ancienne instance
+        # bloquée ne peut plus empêcher l'application de s'ouvrir.
         super().__init__(
             application_id=paths.APP_ID,
-            flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
+            flags=Gio.ApplicationFlags.NON_UNIQUE,
         )
         self.initial_page = initial_page
         self.window: MainWindow | None = None
@@ -33,6 +36,18 @@ class BaseApplication(Adw.Application):
         self.connect("shutdown", self._on_shutdown)
 
     def do_activate(self) -> None:  # noqa: N802 - API GTK
+        try:
+            self._activate()
+        except Exception as exc:  # noqa: BLE001 - erreur visible, pas de processus fantôme
+            traceback.print_exc()
+            deps.show_error(
+                paths.APP_NAME,
+                "Impossible de démarrer l'interface / Cannot start the interface:\n"
+                + str(exc),
+            )
+            self.quit()
+
+    def _activate(self) -> None:
         paths.ensure_dirs()
         if self.controller is None:
             self.controller = Controller(
