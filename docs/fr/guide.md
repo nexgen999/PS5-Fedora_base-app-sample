@@ -5,6 +5,10 @@ Elle est en français ; la version anglaise est dans [docs/en/guide.md](../en/gu
 
 Version de l'application : **0.0.1**.
 
+Pour créer une nouvelle app à partir de la base, voir le guide
+[Créer une nouvelle app](creer-une-app.md) et les règles pour l'assistant dans
+[`AGENTS.md`](../../AGENTS.md).
+
 ## 1. Présentation
 
 **PS5 Fedora - Base** est la base commune de toutes les futures applications
@@ -103,10 +107,11 @@ l'application (ici : **Démo**, **Téléchargements**).
 
 ### 4.4 Terminal
 
-Clique sur l'icône terminal en haut à droite : un panneau s'ouvre à droite.
-Il affiche les commandes et les téléchargements en direct. Boutons : arrêter,
-copier, effacer, fermer. Les commandes tapées sur la page web s'affichent aussi
-dans ce terminal.
+Clique sur l'icône terminal en haut à droite : la page **Terminal** s'ouvre en
+plein écran, avec une flèche de retour. En haut, le journal coloré des commandes
+et des téléchargements en direct ; en bas, un champ pour taper une commande
+(flèches haut/bas pour l'historique). Boutons : arrêter, copier, effacer. Les
+commandes tapées sur la page web s'affichent aussi dans ce terminal.
 
 ### 4.5 Barre de progression
 
@@ -232,12 +237,15 @@ conservés.
 python3 docs/mockup/mockup.py frame ma-capture.png docs/screenshots/mockup-accueil.png --title "Accueil"
 ```
 
-ou pour tout un dossier :
+ou pour toutes les captures du dépôt :
 
 ```bash
 python3 docs/mockup/mockup.py batch docs/screenshots
 ```
 
+`batch` lit le manifeste `docs/mockup/mockups.json` (source, sortie, titre) et
+n'encadre que les captures qu'il liste ; les autres fichiers du dossier sont
+ignorés. Pour ajouter une capture, ajouter une entrée dans ce manifeste.
 Pillow est nécessaire pour cet outil (`pip install --user pillow`).
 
 Pour la **page web**, lance l'application, ouvre la page dans un navigateur

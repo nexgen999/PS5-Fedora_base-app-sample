@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">Français</a> · <a href="docs/en/guide.md">Full documentation</a>
+  <a href="README.md">Français</a> · <a href="docs/en/guide.md">Full documentation</a> · <a href="docs/en/create-an-app.md">Create an app</a>
 </p>
 
 ---
@@ -110,6 +110,13 @@ or inside the app: **Home → Information → Uninstall the application**.
 Your settings (`~/.config/ps5-base`) and downloads (`~/Downloads/ps5-base`) are
 kept.
 
+## Create an app
+
+To create a new app from this base: copy this repository (fork or GitHub
+template), then ask the assistant to start from the base with `AGENTS.md` and
+`app_base.md`. The guide [Create a new app](docs/en/create-an-app.md) covers
+preparation, the request, tests on Fedora and publishing.
+
 ## Features
 
 - **Title and icon** of the app always at the top centre.
@@ -163,12 +170,13 @@ app/                 launcher, code (ps5base), languages, icons, web page
 install.sh           one-line install / uninstall
 packaging/           RPM (spec), light AppImage, archive
 docs/fr, docs/en     full documentation (French, English)
-docs/mockup/         mockup generator for screenshots
+docs/mockup/         mockup generator (mockup.py) and manifest (mockups.json)
 docs/screenshots/    screenshots
 tools/               icon (make_icon.py), languages (translate.py)
 .github/workflows/   release.yml (archive, RPM, AppImage, release, badge)
 information.md       validated specifications of the base
 app_base.md          how to use the base (create or fork an app)
+AGENTS.md            rules for the assistant: create and maintain an app
 CHANGELOG.md         release notes (French)
 CHANGELOG_en.md      release notes (English)
 ```

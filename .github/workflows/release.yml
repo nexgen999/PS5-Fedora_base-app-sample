@@ -2,7 +2,8 @@ name: release
 
 # Sur un tag vX.Y.Z : archive, RPM, AppImage, sommes de contrôle, badge de
 # version des README, puis release GitHub avec le changelog comme notes.
-# La version vient de app/version.txt (source unique).
+# La version vient de app/version.txt (source unique) et le tag doit lui
+# correspondre.
 
 on:
   push:
@@ -20,7 +21,7 @@ jobs:
       - name: Outils
         run: >
           dnf install -y git tar gzip curl gcc rpm-build rpmdevtools python3 gh
-          findutils diffutils desktop-file-utils
+          findutils diffutils squashfs-tools file desktop-file-utils
 
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -30,9 +31,24 @@ jobs:
       - name: Lire la version
         id: version
         run: |
+          set -euo pipefail
           VERSION="$(tr -d '[:space:]' < app/version.txt)"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Version invalide dans app/version.txt : « $VERSION »." >&2
+            exit 1
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier le tag
+        run: |
+          set -euo pipefail
+          TAG="v${{ steps.version.outputs.version }}"
+          if [ "${GITHUB_REF_NAME}" != "$TAG" ]; then
+            echo "Le tag ${GITHUB_REF_NAME} ne correspond pas à app/version.txt ($TAG)." >&2
+            exit 1
+          fi
+          echo "Tag et version : $TAG"
 
       - name: Archive de l'application
         run: bash packaging/build-archive.sh dist
@@ -49,6 +65,8 @@ jobs:
           cp dist/ps5-base-"$VERSION"-1*.rpm dist/ps5-base-latest.rpm
 
       - name: AppImage légère
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         run: bash packaging/appimage/build-appimage.sh dist
 
       - name: Sommes de contrôle
@@ -78,13 +96,14 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="${{ steps.version.outputs.version }}"
+          RPM="$(ls dist/ps5-base-"$VERSION"-1*.rpm)"
           gh release create "v$VERSION" \
             "dist/ps5-base-$VERSION.tar.gz" \
             "dist/ps5-base-latest.tar.gz" \
-            dist/ps5-base-*.rpm \
-            dist/ps5-base-latest.rpm \
-            dist/ps5-base-*-x86_64.AppImage \
-            dist/ps5-base-latest.AppImage \
+            "$RPM" \
+            "dist/ps5-base-latest.rpm" \
+            "dist/ps5-base-$VERSION-x86_64.AppImage" \
+            "dist/ps5-base-latest.AppImage" \
             dist/SHA256SUMS \
             --title "v$VERSION" \
             --notes-file CHANGELOG_en.md

@@ -5,6 +5,10 @@ It is in English; the French version is in [docs/fr/guide.md](../fr/guide.md).
 
 Application version: **0.0.1**.
 
+To create a new app from the base, see the guide
+[Create a new app](create-an-app.md) and the rules for the assistant in
+[`AGENTS.md`](../../AGENTS.md).
+
 ## 1. Overview
 
 **PS5 Fedora - Base** is the common base of all future PS5 Fedora applications
@@ -101,9 +105,11 @@ The first item is always **Home**. Then come the app pages (here: **Demo**,
 
 ### 4.4 Terminal
 
-Click the terminal icon at the top right: a panel opens on the right. It shows
-commands and downloads live. Buttons: stop, copy, clear, close. Commands typed
-on the web page also appear in this terminal.
+Click the terminal icon at the top right: the **Terminal** page opens full
+screen, with a back arrow. At the top, the coloured log of commands and
+downloads live; at the bottom, a field to type a command (up/down arrows for
+history). Buttons: stop, copy, clear. Commands typed on the web page also
+appear in this terminal.
 
 ### 4.5 Progress bar
 
@@ -226,12 +232,15 @@ The app files are removed. Settings (`~/.config/ps5-base`) and downloads
 python3 docs/mockup/mockup.py frame my-shot.png docs/screenshots/mockup-accueil.png --title "Home"
 ```
 
-or for a whole folder:
+or for all the captures in the repository:
 
 ```bash
 python3 docs/mockup/mockup.py batch docs/screenshots
 ```
 
+`batch` reads the manifest `docs/mockup/mockups.json` (source, output, title)
+and only frames the captures it lists; other files in the folder are ignored.
+To add a capture, add an entry to this manifest.
 Pillow is needed for this tool (`pip install --user pillow`).
 
 For the **web page**, start the app, open the page in a browser
