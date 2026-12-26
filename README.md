@@ -116,8 +116,11 @@ sont conservés.
 - En haut à droite : **version**, **bouton de mise à jour**, **icône terminal**.
 - **Barre latérale** avec « Accueil » en premier, puis les pages de l'app.
 - **Accueil à 3 onglets** : Informations (version, changelog, dépôt, adresse
-  de la page web), Mises à jour, Réglages.
-- **Terminal** à droite, repliable, journal coloré, commandes, copier, effacer.
+  de la page web avec bouton copier et bouton ouvrir dans le navigateur),
+  Mises à jour, Réglages.
+- **Terminal en page pleine** (comme le changelog, avec flèche de retour) :
+  saisie de commandes avec historique (flèches haut/bas), journal coloré,
+  arrêter, copier, effacer.
 - **Barre de progression** toujours disponible pour les téléchargements et les
   tâches.
 - **Changelog en plein écran** dans l'application, avec flèche de retour.

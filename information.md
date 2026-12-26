@@ -40,7 +40,8 @@ Dépôts examinés :
 - Fenêtre avec barre latérale (`Adw.NavigationSplitView`) et contenu par pages
   (`Adw.NavigationView`), sous-pages avec bouton Retour.
 - Accueil en onglets : **Informations**, **Mises à jour**, **Réglages**.
-- Terminal intégré à droite (panneau repliable), journal coloré, barre de progression.
+- Terminal intégré en page pleine (retour), saisie de commandes, historique,
+  journal coloré, barre de progression.
 - Mises à jour : vérification GitHub Releases puis `version.txt` sur `main`,
   installation, puis redémarrage de l'application.
 - Traductions JSON dans `langs/` (`fr.json`, `en.json`, parfois `de/es/it/pt/ru/zh`).
@@ -90,8 +91,9 @@ corriger si besoin · **[?]** = à préciser · **[idée]** = proposition à val
 5. **Coin supérieur droit** (de gauche à droite) : **[défaut]**
    - le **numéro de version de la build** ;
    - le **bouton pour lancer la mise à jour** de l'application ;
-   - l'**icône de terminal** pour ouvrir/fermer le panneau terminal.
-6. **Terminal** : panneau qui s'ouvre **sur la droite**, repliable, redimensionnable,
+   - l'**icône de terminal** pour ouvrir la page terminal.
+6. **Terminal** : page pleine qui s'ouvre **comme le changelog** (flèche de retour),
+   avec un champ pour taper des commandes (historique avec les flèches haut/bas),
    sortie en direct, bouton d'arrêt, copier, effacer. Sert aussi aux commandes
    système que l'app exécute.
 7. **Barre de chargement / téléchargement toujours disponible** pour suivre l'état

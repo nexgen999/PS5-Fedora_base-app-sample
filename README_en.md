@@ -115,8 +115,9 @@ kept.
 - Top right: **version**, **update button**, **terminal icon**.
 - **Sidebar** with "Home" first, then the app pages.
 - **Home with 3 tabs**: Information (version, changelog, repository, web page
-  address), Updates, Settings.
-- **Terminal** on the right, collapsible, coloured log, commands, copy, clear.
+  address with copy button and open-in-browser button), Updates, Settings.
+- **Terminal as a full page** (like the changelog, with back arrow): command
+  input with history (up/down arrows), coloured log, stop, copy, clear.
 - **Progress bar** always available for downloads and tasks.
 - **Changelog full screen** inside the app, with back arrow.
 - **13 languages**: English (main), French, Spanish, German, Italian, Brazilian

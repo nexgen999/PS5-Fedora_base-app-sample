@@ -344,7 +344,8 @@ Erreurs : JSON `{ok: false, error}` avec 400 (valeur refusée), 401 (session),
 - En-tête : titre + icône au centre ; à droite version, bouton MAJ, terminal.
 - Accueil à 3 onglets (Informations, Mises à jour, Réglages) et leurs rôles.
 - Barre latérale : « Accueil » en premier.
-- Terminal à droite, repliable ; barre de progression en bas.
+- Terminal en page pleine avec retour, saisie de commandes et historique ;
+  barre de progression en bas.
 - Notes de version plein écran avec retour ; popup de langue au 1er lancement.
 - Schéma des réglages communs, clés internes, compte web, routes API.
 - `install.sh`, `packaging/`, workflow de release, règle de version.

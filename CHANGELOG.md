@@ -18,7 +18,9 @@ Première version de la base commune et de l'application de démonstration.
 - Barre latérale avec « Accueil » en premier, puis les pages de l'app.
 - Accueil avec grand logo centré, titre, version, 3 onglets (Informations,
   Mises à jour, Réglages) centrés et colonnes larges centrées.
-- Terminal à droite, repliable, journal coloré, commandes, copier, effacer.
+- Terminal en page pleine avec flèche de retour, saisie de commandes,
+  historique (flèches haut/bas), journal coloré, arrêter, copier, effacer.
+- Adresse du contrôle web : bouton copier et bouton ouvrir dans le navigateur.
 - Barre de progression toujours disponible en bas de la fenêtre.
 - Notes de version en plein écran dans l'application, avec retour.
 - Thème clair / sombre / système, couleur d'accentuation, animations, densité.

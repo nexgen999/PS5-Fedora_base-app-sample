@@ -59,9 +59,13 @@ class InfoTab(WidePage):
 
         group_web = Adw.PreferencesGroup(title=i18n.T("info.section.web"))
         self.web_row = Adw.ActionRow(title=i18n.T("info.web"))
+        self.web_open = icon_button(
+            "web-browser-symbolic", i18n.T("info.web.open"), self._open_url
+        )
         self.web_copy = icon_button(
             "edit-copy-symbolic", i18n.T("common.copy"), self._copy_url
         )
+        self.web_row.add_suffix(self.web_open)
         self.web_row.add_suffix(self.web_copy)
         self.account_row = Adw.ActionRow(title=i18n.T("info.account"))
         group_web.add(self.web_row)
@@ -98,6 +102,12 @@ class InfoTab(WidePage):
         group_danger.add(uninstall_row)
         self.add(group_danger)
 
+    def _open_url(self) -> None:
+        url = web_url(self.controller)
+        if not url:
+            return
+        open_uri(url)
+
     def _copy_url(self) -> None:
         url = web_url(self.controller)
         if not url:
@@ -118,12 +128,14 @@ class InfoTab(WidePage):
         url = web_url(c)
         if url:
             self.web_row.set_subtitle(url)
+            self.web_open.set_visible(True)
             self.web_copy.set_visible(True)
         else:
             error = str((c.web or {}).get("error") or "")
             self.web_row.set_subtitle(
                 i18n.T("info.web.off") if not error else i18n.T("info.web.error", error=error)
             )
+            self.web_open.set_visible(False)
             self.web_copy.set_visible(False)
         account = c.account()
         if account["protected"]:

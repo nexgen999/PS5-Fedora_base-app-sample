@@ -16,7 +16,7 @@ from .pages.downloads import DownloadsPage  # noqa: E402
 from .pages.home import HomePage  # noqa: E402
 from .pages.image_page import ImagePage  # noqa: E402
 from .pages.language_dialog import LanguageDialog  # noqa: E402
-from .terminal import TerminalPane  # noqa: E402
+from .pages.terminal_page import TerminalPage  # noqa: E402
 from .theme import ThemeSync  # noqa: E402
 
 NAV_ENTRIES = (
@@ -35,7 +35,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._initial_page = initial_page or "home"
         self._current_tag = "home"
         self._home_tab = "info"
-        self._terminal_visible = False
+        self.terminal = None
         self._pulse_source = 0
         self._dialog_shown = False
         self.set_default_size(1280, 800)
@@ -137,13 +137,13 @@ class MainWindow(Adw.ApplicationWindow):
             css_classes=["flat"],
         )
         self.update_button.connect("clicked", self._on_update_clicked)
-        self.terminal_button = Gtk.ToggleButton(
+        self.terminal_button = Gtk.Button(
             icon_name="utilities-terminal-symbolic",
             tooltip_text=i18n.T("header.terminal.tip"),
             valign=Gtk.Align.CENTER,
+            css_classes=["flat"],
         )
-        self.terminal_button.set_active(self._terminal_visible)
-        self.terminal_button.connect("toggled", self._on_terminal_toggled)
+        self.terminal_button.connect("clicked", self._on_terminal_clicked)
         # De gauche à droite : version, bouton de mise à jour, icône terminal.
         self.header.pack_end(self.terminal_button)
         self.header.pack_end(self.update_button)
@@ -167,15 +167,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.split.set_content(content_page)
         self.split.set_hexpand(True)
 
-        self.content_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        self.content_box.append(self.split)
-        self.terminal = TerminalPane(self.controller, on_close=self._close_terminal)
-        for entry in self.controller.logs(0):
-            self.terminal.add_line(str(entry.get("line", "")), str(entry.get("tag", "out")))
-        self.terminal.set_visible(self._terminal_visible)
-        self.content_box.append(self.terminal)
-
-        self.toast_overlay = Adw.ToastOverlay(child=self.content_box, vexpand=True)
+        self.terminal = None
+        self.toast_overlay = Adw.ToastOverlay(child=self.split, vexpand=True)
         root.append(self.toast_overlay)
 
         try:
@@ -269,15 +262,26 @@ class MainWindow(Adw.ApplicationWindow):
             pass
         self._sync_header()
 
-    # ------------------------------------------------------------------ en-tête
-    def _on_terminal_toggled(self, button) -> None:
-        self._terminal_visible = bool(button.get_active())
-        self.terminal.set_visible(self._terminal_visible)
-        if self._terminal_visible:
-            self.terminal._scroll_to_end()
+    def open_terminal(self) -> None:
+        """Ouvre le terminal en page pleine, comme les notes de version."""
+        try:
+            visible = self.nav.get_visible_page()
+        except Exception:  # noqa: BLE001
+            visible = None
+        if getattr(visible, "tag", "") == "terminal":
+            return
+        page = TerminalPage(self)
+        self.terminal = page.pane
+        try:
+            self.nav.push(page)
+        except Exception:  # noqa: BLE001
+            pass
+        self._sync_header()
+        GLib.idle_add(lambda: (page.focus_input(), False)[1])
 
-    def _close_terminal(self) -> None:
-        self.terminal_button.set_active(False)
+    # ------------------------------------------------------------------ en-tête
+    def _on_terminal_clicked(self, *_args) -> None:
+        self.open_terminal()
 
     def _on_update_clicked(self, *_args) -> None:
         c = self.controller
@@ -332,18 +336,21 @@ class MainWindow(Adw.ApplicationWindow):
         if not isinstance(payload, dict):
             return
         if payload.get("cleared"):
-            self.terminal.clear()
-        elif "line" in payload:
+            if self.terminal is not None:
+                self.terminal.clear()
+        elif "line" in payload and self.terminal is not None:
             self.terminal.add_line(str(payload["line"]), str(payload.get("tag", "out")))
 
     def _on_task(self, payload) -> None:
         if payload and payload.get("running"):
-            self.terminal.begin(str(payload.get("title") or i18n.T("terminal.title")))
+            if self.terminal is not None:
+                self.terminal.begin(str(payload.get("title") or i18n.T("terminal.title")))
             self.global_bar.set_visible(True)
             self.global_bar.set_fraction(0.0)
             self._start_pulse()
         else:
-            self.terminal.end()
+            if self.terminal is not None:
+                self.terminal.end()
             self._stop_pulse()
             self.global_bar.set_visible(False)
             self.global_bar.set_fraction(0.0)
@@ -357,7 +364,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.global_bar.pulse()
         else:
             self.global_bar.set_fraction(max(0.0, min(1.0, float(fraction))))
-        self.terminal.set_fraction(fraction)
+        if self.terminal is not None:
+            self.terminal.set_fraction(fraction)
 
     def _start_pulse(self) -> None:
         if self._pulse_source:
